@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>용액의 총괄성 실험실 — 증기압력 내림 · 끓는점 오름 · 어는점 내림</title>
+  <style>
+    /* ==========================================================================
+       1. 디자인 토큰 및 기본 스타일 (오프라인 100% 순수 CSS)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --green: #16a34a;
+      --green-light: #f0fdf4;
+      --green-border: #bbf7d0;
+
+      --orange: #ea580c;
+      --orange-light: #fff7ed;
+      --orange-border: #fed7aa;
+
+      --indigo: #4f46e5;
+      --indigo-light: #eef2ff;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       2. 헤더 영역
+       ========================================================================== */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .header-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .header-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-light);
+      border: 1px solid var(--blue-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       3. 상단 컨트롤 및 프리셋 영역
+       ========================================================================== */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      min-width: 132px;
+      font-family: inherit;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .preset-btn .p-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .preset-btn .p-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .preset-btn .p-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .preset-btn.active-water {
+      border-color: var(--blue);
+      background: var(--blue-light);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .preset-btn.active-urea {
+      border-color: var(--green);
+      background: var(--green-light);
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
+    }
+
+    .preset-btn.active-sucrose {
+      border-color: var(--orange);
+      background: var(--orange-light);
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 48px;
+      background: var(--border);
+      align-self: center;
+    }
+
+    .free-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    /* 용질 선택 토글 */
+    .solute-toggle {
+      display: inline-flex;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .toggle-opt {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .toggle-opt.active-urea {
+      background: #ffffff;
+      color: var(--green);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .toggle-opt.active-sucrose {
+      background: #ffffff;
+      color: var(--orange);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 몰수 슬라이더 */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 210px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .slider-val {
+      color: var(--blue);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    /* ==========================================================================
+       4. 핵심 수치 대시보드
+       ========================================================================== */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card.highlight-mass {
+      border-color: var(--orange-border);
+      background: linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .metric-tag {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--orange-light);
+      color: var(--orange);
+      border: 1px solid var(--orange-border);
+    }
+
+    .metric-value {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub.accent-down {
+      color: #0284c7;
+    }
+
+    .metric-sub.accent-up {
+      color: #dc2626;
+    }
+
+    .mass-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .mass-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--orange);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    /* ==========================================================================
+       5. 메인 2단 그리드 (입자 모형 + 상평형 그림)
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.18fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .panel-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      appearance: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .action-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .action-btn.active {
+      background: var(--indigo-light);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 입자 범례 & 압력 게이지 바 */
+    .particle-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-water-l {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2563eb;
+    }
+
+    .dot-water-g {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 1.5px solid #0284c7;
+    }
+
+    .dot-urea {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #16a34a;
+      border: 1.5px solid #14532d;
+    }
+
+    .dot-sucrose {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ea580c;
+      border: 1.5px solid #9a3412;
+    }
+
+    .gauge-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .gauge-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .gauge-track {
+      flex: 1;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      transition: width 0.25s ease;
+    }
+
+    .gauge-value {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--blue);
+      min-width: 96px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 총괄성 핵심 정리 배너 */
+    .summary-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--blue-light);
+      border: 1px solid var(--blue-border);
+      color: #1e3a8a;
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .summary-banner.mode-orange {
+      background: var(--orange-light);
+      border-color: var(--orange-border);
+      color: #9a3412;
+    }
+
+    .summary-banner.mode-green {
+      background: var(--green-light);
+      border-color: var(--green-border);
+      color: #14532d;
+    }
+
+    .summary-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      color: inherit;
+      border: 1px solid currentColor;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       6. 반응형 브레이크포인트 (태블릿 / 모바일)
+       ========================================================================== */
+    @media (max-width: 1120px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .divider-v {
+        display: none;
+      }
+      .free-controls {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrapper {
+        height: 360px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 10px;
+      }
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .preset-btn {
+        flex: 1 1 calc(50% - 6px);
+        min-width: 0;
+      }
+      .canvas-wrapper {
+        height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. 상단 헤더 -->
+    <header class="header">
+      <div class="header-title-group">
+        <div class="header-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"></path>
+            <path d="M7.5 14h9"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>용액의 총괄성 실험실</h1>
+          <div class="header-sub">증기압력 내림 · 끓는점 오름 · 어는점 내림 (기준 용매: 물 100 g = 5.551 mol)</div>
+        </div>
+      </div>
+      <div class="header-badge">고등학교 화학 수업용 · 오프라인 지원</div>
+    </header>
+
+    <!-- 2. 상단 컨트롤 및 4개 비커 프리셋 -->
+    <section class="controls-card" aria-label="실험 변인 설정">
+      <div class="control-section">
+        <span class="section-label">POE 4개 비커 프리셋 (물 100 g 공통)</span>
+        <div class="preset-grid" id="presetGrid">
+          <button type="button" class="preset-btn active-water" data-preset="A">
+            <div class="p-title"><span class="p-dot" style="background:#2563eb;"></span>A. 순수한 물</div>
+            <div class="p-desc">용질 0 mol (0 g)</div>
+          </button>
+          <button type="button" class="preset-btn" data-preset="B">
+            <div class="p-title"><span class="p-dot" style="background:#16a34a;"></span>B. 요소 0.1 mol</div>
+            <div class="p-desc">질량 6.0 g (분자량 60)</div>
+          </button>
+          <button type="button" class="preset-btn" data-preset="C">
+            <div class="p-title"><span class="p-dot" style="background:#16a34a;"></span>C. 요소 0.2 mol</div>
+            <div class="p-desc">질량 12.0 g (분자량 60)</div>
+          </button>
+          <button type="button" class="preset-btn" data-preset="D">
+            <div class="p-title"><span class="p-dot" style="background:#ea580c;"></span>D. 설탕 0.1 mol</div>
+            <div class="p-desc">질량 34.2 g (분자량 342)</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="divider-v" aria-hidden="true"></div>
+
+      <div class="free-controls">
+        <div class="control-section">
+          <span class="section-label">용질 종류 (비전해질)</span>
+          <div class="solute-toggle" role="group" aria-label="용질 종류 선택">
+            <button type="button" class="toggle-opt active-urea" id="btnUrea">요소 (60 g/mol)</button>
+            <button type="button" class="toggle-opt" id="btnSucrose">설탕 (342 g/mol)</button>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>용질의 몰수 (입자 수)</span>
+            <span class="slider-val" id="moleSliderLabel">0.0 mol</span>
+          </div>
+          <input type="range" id="moleSlider" min="0" max="1.0" step="0.1" value="0" aria-label="용질의 몰수 조절" />
+          <div class="slider-ticks">
+            <span>0.0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8</span><span>1.0 mol</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 핵심 수치 대시보드 -->
+    <section class="metrics-grid" aria-label="실시간 총괄성 계산 수치">
+      <div class="metric-card highlight-mass">
+        <div class="metric-label">
+          <span>용질의 질량</span>
+          <span class="metric-tag" id="massSoluteTag">없음</span>
+        </div>
+        <div class="metric-value" id="valMass">0.0 g</div>
+        <div class="mass-bar-wrap" aria-hidden="true">
+          <div class="mass-bar-fill" id="massBarFill"></div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label"><span>용질 몰수 / 몰랄 농도</span></div>
+        <div class="metric-value" id="valMoles">0.0 mol</div>
+        <div class="metric-sub" id="valMolality">몰랄 농도 m = 0.00 m</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label"><span>물의 몰분율 (X_물)</span></div>
+        <div class="metric-value" id="valMoleFrac">1.000</div>
+        <div class="metric-sub" id="valSoluteFrac">용질 몰분율 X_용질 = 0.000</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label"><span>25°C 평형 증기압력</span></div>
+        <div class="metric-value" id="valVP">23.80 mmHg</div>
+        <div class="metric-sub accent-down" id="valDeltaP">ΔP = 0.00 mmHg</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label"><span>끓는점 (1 atm)</span></div>
+        <div class="metric-value" id="valTb">100.00 °C</div>
+        <div class="metric-sub accent-up" id="valDeltaTb">ΔTb = +0.00 °C</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label"><span>어는점 (1 atm)</span></div>
+        <div class="metric-value" id="valTf">0.00 °C</div>
+        <div class="metric-sub accent-down" id="valDeltaTf">ΔTf = 0.00 °C</div>
+      </div>
+    </section>
+
+    <!-- 4. 메인 2단 시뮬레이션 패널 -->
+    <main class="main-grid">
+      <!-- 왼쪽 패널: 닫힌 용기 입자 모형 -->
+      <section class="panel" aria-label="입자 모형 시뮬레이션">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>닫힌 용기 속 입자 모형</span>
+            <span class="panel-badge" id="beakerBadge">비커 A · 순수한 물</span>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="action-btn" id="btnHighlightSurface" aria-pressed="false">
+              표면 입자 강조
+            </button>
+            <button type="button" class="action-btn" id="btnPlayPause" aria-pressed="false">
+              일시정지
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="particleCanvas"></canvas>
+        </div>
+
+        <div class="particle-footer">
+          <div class="gauge-box">
+            <span class="gauge-label">25°C 평형 증기압력 게이지</span>
+            <div class="gauge-track" aria-hidden="true">
+              <div class="gauge-fill" id="vpGaugeFill" style="width: 100%;"></div>
+            </div>
+            <span class="gauge-value" id="vpGaugeText">23.80 mmHg</span>
+          </div>
+
+          <div class="legend-row">
+            <div class="legend-items">
+              <span class="legend-item"><span class="dot-water-l"></span>액체 물</span>
+              <span class="legend-item"><span class="dot-water-g"></span>기체 수증기</span>
+              <span class="legend-item"><span class="dot-urea"></span>요소 (작은 입자)</span>
+              <span class="legend-item"><span class="dot-sucrose"></span>설탕 (큰 입자)</span>
+            </div>
+            <span id="vaporCountLabel" style="font-weight:800; color:#0284c7;">수증기 입자: 28개</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 오른쪽 패널: 상평형 그림 및 증기압력 곡선 -->
+      <section class="panel" aria-label="상평형 그림 및 증기압력 곡선">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>상평형 그림 &amp; 증기압력 곡선</span>
+            <span class="panel-badge">1 atm = 760 mmHg</span>
+          </div>
+          <div class="panel-actions">
+            <label class="checkbox-label" title="0.1~0.2 mol의 미세한 곡선 이동을 교실 화면에서 뚜렷하게 강조해 보여줍니다. 수치는 항상 실제 계산값입니다.">
+              <input type="checkbox" id="chkExaggerate" checked />
+              <span>그래프 변화 강조 보기 (수업용)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="graphCanvas"></canvas>
+        </div>
+
+        <div class="summary-banner" id="summaryBanner">
+          <span class="summary-pill">총괄성 핵심 정리</span>
+          <span id="summaryText">순수한 물(대조군): 1기압에서 0.00°C에 얼고 100.00°C에 끓으며, 25°C 평형 증기압력은 23.80 mmHg입니다.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 물리화학 상수 및 애플리케이션 상태
+         ======================================================================== */
+      const WATER_MASS_G = 100.0;
+      const WATER_MASS_KG = 0.100;
+      const WATER_MOLES = 5.551; // 100 g / 18.015 g/mol
+      const P0_WATER_25C = 23.80; // mmHg at 25°C
+      const KB_WATER = 0.512; // °C·kg/mol
+      const KF_WATER = 1.86;  // °C·kg/mol
+
+      const SOLUTES = {
+        urea: {
+          id: "urea",
+          name: "요소",
+          formula: "CO(NH₂)₂",
+          molarMass: 60.0,
+          color: "#16a34a",
+          stroke: "#14532d",
+          radius: 6.5
+        },
+        sucrose: {
+          id: "sucrose",
+          name: "설탕",
+          formula: "C₁₂H₂₂O₁₁",
+          molarMass: 342.0,
+          color: "#ea580c",
+          stroke: "#9a3412",
+          radius: 12.5
+        }
+      };
+
+      const state = {
+        soluteType: "urea", // "urea" | "sucrose"
+        moles: 0.0,         // 0.0 ~ 1.0 (step 0.1)
+        isPlaying: true,
+        highlightSurface: false,
+        exaggerateGraph: true,
+        activePreset: "A"   // "A" | "B" | "C" | "D" | null
+      };
+
+      /* ========================================================================
+         2. DOM 요소 참조
+         ======================================================================== */
+      const presetBtns = document.querySelectorAll(".preset-btn");
+      const btnUrea = document.getElementById("btnUrea");
+      const btnSucrose = document.getElementById("btnSucrose");
+      const moleSlider = document.getElementById("moleSlider");
+      const moleSliderLabel = document.getElementById("moleSliderLabel");
+
+      const valMass = document.getElementById("valMass");
+      const massSoluteTag = document.getElementById("massSoluteTag");
+      const massBarFill = document.getElementById("massBarFill");
+      const valMoles = document.getElementById("valMoles");
+      const valMolality = document.getElementById("valMolality");
+      const valMoleFrac = document.getElementById("valMoleFrac");
+      const valSoluteFrac = document.getElementById("valSoluteFrac");
+      const valVP = document.getElementById("valVP");
+      const valDeltaP = document.getElementById("valDeltaP");
+      const valTb = document.getElementById("valTb");
+      const valDeltaTb = document.getElementById("valDeltaTb");
+      const valTf = document.getElementById("valTf");
+      const valDeltaTf = document.getElementById("valDeltaTf");
+
+      const beakerBadge = document.getElementById("beakerBadge");
+      const btnHighlightSurface = document.getElementById("btnHighlightSurface");
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const vpGaugeFill = document.getElementById("vpGaugeFill");
+      const vpGaugeText = document.getElementById("vpGaugeText");
+      const vaporCountLabel = document.getElementById("vaporCountLabel");
+
+      const chkExaggerate = document.getElementById("chkExaggerate");
+      const summaryBanner = document.getElementById("summaryBanner");
+      const summaryText = document.getElementById("summaryText");
+
+      const particleCanvas = document.getElementById("particleCanvas");
+      const pCtx = particleCanvas.getContext("2d");
+      const graphCanvas = document.getElementById("graphCanvas");
+      const gCtx = graphCanvas.getContext("2d");
+
+      /* ========================================================================
+         3. 열역학 계산 함수 (라울 법칙 · 끓는점 오름 · 어는점 내림)
+         ======================================================================== */
+      function computeMetrics() {
+        const n = Math.round(state.moles * 10) / 10;
+        const solute = SOLUTES[state.soluteType];
+        const massG = n * solute.molarMass;
+        const molality = n / WATER_MASS_KG;
+        const xWater = WATER_MOLES / (WATER_MOLES + n);
+        const xSolute = 1 - xWater;
+
+        const vp25 = xWater * P0_WATER_25C;
+        const deltaP25 = P0_WATER_25C - vp25;
+
+        const deltaTb = KB_WATER * molality;
+        const tb = 100.0 + deltaTb;
+
+        const deltaTf = KF_WATER * molality;
+        const tf = 0.0 - deltaTf;
+
+        // 입자 모형에서 증기압력 내림을 시각적으로 명확히 구분하기 위한 수증기 입자 수
+        // (오직 몰수 n에만 의존하므로 B와 D는 정확히 같은 개수가 됨)
+        const vaporTargetCount = n === 0
+          ? 28
+          : Math.max(8, Math.round(28 - 20 * (1 - Math.exp(-2.8 * n))));
+
+        // 용질 입자 수 (0.1 mol -> 6개, 0.2 mol -> 12개, 최대 40개)
+        const soluteTargetCount = n === 0 ? 0 : Math.min(40, Math.round(n * 60));
+
+        return {
+          n,
+          solute,
+          massG,
+          molality,
+          xWater,
+          xSolute,
+          vp25,
+          deltaP25,
+          tb,
+          deltaTb,
+          tf,
+          deltaTf,
+          vaporTargetCount,
+          soluteTargetCount
+        };
+      }
+
+      // 물의 순수 증기압력 (Antoine 식, T: °C, P: mmHg)
+      function pureWaterVaporPressure(tempC) {
+        if (tempC < -20) return 0.77;
+        // 0°C 이상 액체-기체 (Antoine constants for water 1-100°C)
+        if (tempC >= 0) {
+          const logP = 8.07131 - 1730.63 / (233.426 + tempC);
+          return Math.pow(10, logP);
+        }
+        // 0°C 미만 고체-기체 승화 곡선 근사
+        return 4.58 * Math.exp(0.082 * tempC);
+      }
+
+      /* ========================================================================
+         4. UI 동기화 및 프리셋 매칭
+         ======================================================================== */
+      function detectPreset() {
+        const n = Math.round(state.moles * 10) / 10;
+        if (n === 0) return "A";
+        if (state.soluteType === "urea" && n === 0.1) return "B";
+        if (state.soluteType === "urea" && n === 0.2) return "C";
+        if (state.soluteType === "sucrose" && n === 0.1) return "D";
+        return null;
+      }
+
+      function updateUI() {
+        const m = computeMetrics();
+        state.activePreset = detectPreset();
+
+        // 프리셋 버튼 강조
+        presetBtns.forEach((btn) => {
+          btn.classList.remove("active-water", "active-urea", "active-sucrose");
+          const p = btn.getAttribute("data-preset");
+          if (p === state.activePreset) {
+            if (p === "A") btn.classList.add("active-water");
+            else if (p === "B" || p === "C") btn.classList.add("active-urea");
+            else if (p === "D") btn.classList.add("active-sucrose");
+          }
+        });
+
+        // 용질 토글 동기화
+        btnUrea.classList.toggle("active-urea", state.soluteType === "urea");
+        btnSucrose.classList.toggle("active-sucrose", state.soluteType === "sucrose");
+
+        // 슬라이더 동기화
+        moleSlider.value = m.n.toFixed(1);
+        moleSliderLabel.textContent = `${m.n.toFixed(1)} mol`;
+
+        // 대시보드 수치 갱신
+        valMass.textContent = `${m.massG.toFixed(1)} g`;
+        if (m.n === 0) {
+          massSoluteTag.textContent = "용질 없음";
+          massBarFill.style.width = "0%";
+        } else {
+          massSoluteTag.textContent = `${m.solute.name} (분자량 ${m.solute.molarMass})`;
+          // 0.1~0.2 mol 구간에서도 B(6g) vs D(34.2g) 차이가 뚜렷하게 보이도록 50g 기준(초과 시 100%)
+          const barPct = Math.min(100, (m.massG / 50.0) * 100);
+          massBarFill.style.width = `${barPct}%`;
+          massBarFill.style.backgroundColor = m.solute.color;
+        }
+
+        valMoles.textContent = `${m.n.toFixed(1)} mol`;
+        valMolality.textContent = `몰랄 농도 m = ${m.molality.toFixed(2)} m`;
+        valMoleFrac.textContent = m.xWater.toFixed(3);
+        valSoluteFrac.textContent = `용질 몰분율 X_용질 = ${m.xSolute.toFixed(3)}`;
+
+        valVP.textContent = `${m.vp25.toFixed(2)} mmHg`;
+        valDeltaP.textContent = `ΔP = -${m.deltaP25.toFixed(2)} mmHg`;
+
+        valTb.textContent = `${m.tb.toFixed(2)} °C`;
+        valDeltaTb.textContent = `ΔTb = +${m.deltaTb.toFixed(2)} °C`;
+
+        valTf.textContent = `${m.tf.toFixed(2)} °C`;
+        valDeltaTf.textContent = `ΔTf = -${m.deltaTf.toFixed(2)} °C`;
+
+        // 비커 배지 및 압력 게이지
+        if (state.activePreset === "A") {
+          beakerBadge.textContent = "비커 A · 순수한 물";
+        } else if (state.activePreset === "B") {
+          beakerBadge.textContent = "비커 B · 요소 0.1 mol (6.0 g)";
+        } else if (state.activePreset === "C") {
+          beakerBadge.textContent = "비커 C · 요소 0.2 mol (12.0 g)";
+        } else if (state.activePreset === "D") {
+          beakerBadge.textContent = "비커 D · 설탕 0.1 mol (34.2 g)";
+        } else {
+          beakerBadge.textContent = `자유 실험 · ${m.solute.name} ${m.n.toFixed(1)} mol (${m.massG.toFixed(1)} g)`;
+        }
+
+        // 25°C 압력 게이지 (19.5 ~ 23.8 mmHg 구간을 확대 매핑해 미세한 압력 하강도 시각적으로 표시)
+        const gaugePct = Math.max(8, Math.min(100, ((m.vp25 - 19.5) / (23.8 - 19.5)) * 100));
+        vpGaugeFill.style.width = `${gaugePct}%`;
+        vpGaugeText.textContent = `${m.vp25.toFixed(2)} mmHg`;
+        vaporCountLabel.textContent = `수증기 입자: ${m.vaporTargetCount}개`;
+
+        // 하단 핵심 정리 배너 업데이트
+        summaryBanner.className = "summary-banner";
+        if (state.activePreset === "A") {
+          summaryText.textContent =
+            "순수한 물(대조군): 1기압에서 0.00°C에 얼고 100.00°C에 끓으며, 25°C 평형 증기압력은 23.80 mmHg입니다.";
+        } else if (state.activePreset === "B") {
+          summaryBanner.classList.add("mode-green");
+          summaryText.textContent =
+            "비커 B (요소 0.1 mol, 6.0 g): 비커 D(설탕 0.1 mol, 34.2 g)와 질량은 5.7배 차이나지만, 입자 수(몰수)가 같아 증기압력·끓는점·어는점이 완전히 같습니다!";
+        } else if (state.activePreset === "C") {
+          summaryBanner.classList.add("mode-green");
+          summaryText.textContent =
+            "비커 C (요소 0.2 mol, 12.0 g): 비커 B보다 용질 입자 수가 2배 많아 증기압력 내림(ΔP), 끓는점 오름(ΔTb), 어는점 내림(ΔTf)이 모두 약 2배 커집니다.";
+        } else if (state.activePreset === "D") {
+          summaryBanner.classList.add("mode-orange");
+          summaryText.textContent =
+            "비커 D (설탕 0.1 mol, 34.2 g): 요소보다 분자가 크고 질량이 훨씬 무겁지만, 입자 수가 같아 비커 B(요소 0.1 mol)와 수증기 입자 수 및 그래프가 동일합니다!";
+        } else {
+          summaryBanner.classList.add(state.soluteType === "sucrose" ? "mode-orange" : "mode-green");
+          summaryText.textContent =
+            `${m.solute.name} ${m.n.toFixed(1)} mol (${m.massG.toFixed(1)} g): 지금 용질 종류 토글을 바꿔 보세요! 질량과 입자 크기는 크게 바뀌지만, 증기압력 곡선과 끓는점·어는점은 그대로 유지됩니다.`;
+        }
+
+        // 시뮬레이션 입자 수 및 그래프 즉시 갱신
+        syncParticles(m);
+        drawGraph(m);
+      }
+
+      /* ========================================================================
+         5. 왼쪽 캔버스: 닫힌 용기 속 입자 모형 시뮬레이션
+         ======================================================================== */
+      let pWidth = 500;
+      let pHeight = 390;
+
+      // 용기 내부 좌표 (캔버스 크기 변경 시 자동 재계산)
+      function getBoxBounds() {
+        const marginX = Math.max(28, pWidth * 0.08);
+        const topY = 34;
+        const bottomY = pHeight - 24;
+        const width = pWidth - marginX * 2;
+        const height = bottomY - topY;
+        const surfaceY = topY + height * 0.44;
+        return {
+          left: marginX,
+          right: marginX + width,
+          top: topY,
+          bottom: bottomY,
+          width,
+          height,
+          surfaceY
+        };
+      }
+
+      const liquidWater = [];
+      const vaporWater = [];
+      const soluteParticles = [];
+      let wavePhase = 0;
+
+      function initLiquidWater() {
+        liquidWater.length = 0;
+        const box = getBoxBounds();
+        const count = 68;
+        for (let i = 0; i < count; i++) {
+          liquidWater.push({
+            x: box.left + 14 + Math.random() * (box.width - 28),
+            y: box.surfaceY + 10 + Math.random() * (box.bottom - box.surfaceY - 20),
+            vx: (Math.random() - 0.5) * 1.1,
+            vy: (Math.random() - 0.5) * 0.9,
+            r: 5.2
+          });
+        }
+      }
+
+      function syncParticles(m) {
+        const box = getBoxBounds();
+
+        // 1) 수증기 입자 개수 조정
+        while (vaporWater.length < m.vaporTargetCount) {
+          vaporWater.push({
+            x: box.left + 14 + Math.random() * (box.width - 28),
+            y: box.top + 14 + Math.random() * (box.surfaceY - box.top - 28),
+            vx: (Math.random() - 0.5) * 2.8 || 1.2,
+            vy: (Math.random() - 0.5) * 2.4 || -1.1,
+            r: 5.2
+          });
+        }
+        while (vaporWater.length > m.vaporTargetCount) {
+          vaporWater.pop();
+        }
+
+        // 2) 용질 입자 개수 및 종류(반지름/색상) 조정
+        // 일부 입자는 표면 근처에 분포시켜 표면 차지 모형을 직관적으로 보여줌
+        const targetSolutes = m.soluteTargetCount;
+        while (soluteParticles.length < targetSolutes) {
+          const isSurfacePinned = soluteParticles.length % 3 === 0;
+          const r = m.solute.radius;
+          const yPos = isSurfacePinned
+            ? box.surfaceY + r + 2 + Math.random() * 14
+            : box.surfaceY + r + 16 + Math.random() * Math.max(20, box.bottom - box.surfaceY - r * 2 - 24);
+          soluteParticles.push({
+            x: box.left + r + 8 + Math.random() * Math.max(20, box.width - r * 2 - 16),
+            y: yPos,
+            vx: (Math.random() - 0.5) * 0.65,
+            vy: (Math.random() - 0.5) * 0.45,
+            isSurface: isSurfacePinned
+          });
+        }
+        while (soluteParticles.length > targetSolutes) {
+          soluteParticles.pop();
+        }
+      }
+
+      function stepParticles() {
+        const box = getBoxBounds();
+        const m = computeMetrics();
+        const sRadius = m.solute.radius;
+        wavePhase += 0.04;
+
+        // 액체 물 분자 이동
+        for (let i = 0; i < liquidWater.length; i++) {
+          const p = liquidWater[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          // 약간의 브라운 운동
+          p.vx += (Math.random() - 0.5) * 0.14;
+          p.vy += (Math.random() - 0.5) * 0.14;
+          // 속도 제한
+          const speed = Math.hypot(p.vx, p.vy);
+          if (speed > 1.3) {
+            p.vx = (p.vx / speed) * 1.3;
+            p.vy = (p.vy / speed) * 1.3;
+          }
+          // 벽 및 수면 경계 반사
+          if (p.x < box.left + p.r + 3) { p.x = box.left + p.r + 3; p.vx = Math.abs(p.vx); }
+          if (p.x > box.right - p.r - 3) { p.x = box.right - p.r - 3; p.vx = -Math.abs(p.vx); }
+          if (p.y < box.surfaceY + p.r + 3) { p.y = box.surfaceY + p.r + 3; p.vy = Math.abs(p.vy); }
+          if (p.y > box.bottom - p.r - 3) { p.y = box.bottom - p.r - 3; p.vy = -Math.abs(p.vy); }
+        }
+
+        // 기체 수증기 분자 이동 (더 빠른 열운동)
+        for (let i = 0; i < vaporWater.length; i++) {
+          const p = vaporWater[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < box.left + p.r + 3) { p.x = box.left + p.r + 3; p.vx = Math.abs(p.vx); }
+          if (p.x > box.right - p.r - 3) { p.x = box.right - p.r - 3; p.vx = -Math.abs(p.vx); }
+          if (p.y < box.top + p.r + 3) { p.y = box.top + p.r + 3; p.vy = Math.abs(p.vy); }
+          if (p.y > box.surfaceY - p.r - 3) { p.y = box.surfaceY - p.r - 3; p.vy = -Math.abs(p.vy); }
+        }
+
+        // 용질 입자 이동 (비휘발성: 액체 영역 내부에서만 천천히 이동)
+        for (let i = 0; i < soluteParticles.length; i++) {
+          const p = soluteParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx += (Math.random() - 0.5) * 0.05;
+          p.vy += (Math.random() - 0.5) * 0.04;
+
+          const maxSpd = state.soluteType === "sucrose" ? 0.45 : 0.75;
+          const spd = Math.hypot(p.vx, p.vy);
+          if (spd > maxSpd) {
+            p.vx = (p.vx / spd) * maxSpd;
+            p.vy = (p.vy / spd) * maxSpd;
+          }
+
+          if (p.x < box.left + sRadius + 4) { p.x = box.left + sRadius + 4; p.vx = Math.abs(p.vx); }
+          if (p.x > box.right - sRadius - 4) { p.x = box.right - sRadius - 4; p.vx = -Math.abs(p.vx); }
+
+          const minY = box.surfaceY + sRadius + 2;
+          const maxY = p.isSurface
+            ? Math.min(box.bottom - sRadius - 4, box.surfaceY + sRadius + 26)
+            : box.bottom - sRadius - 4;
+          if (p.y < minY) { p.y = minY; p.vy = Math.abs(p.vy); }
+          if (p.y > maxY) { p.y = maxY; p.vy = -Math.abs(p.vy); }
+        }
+      }
+
+      function drawParticles() {
+        const ctx = pCtx;
+        const box = getBoxBounds();
+        const m = computeMetrics();
+
+        ctx.clearRect(0, 0, pWidth, pHeight);
+
+        // 1) 기체 영역 배경
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(box.left, box.top, box.width, box.surfaceY - box.top);
+
+        // 2) 액체 영역 배경 (살짝 출렁이는 수면)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(box.left, box.bottom);
+        ctx.lineTo(box.left, box.surfaceY);
+        const waveSteps = 28;
+        for (let i = 0; i <= waveSteps; i++) {
+          const wx = box.left + (box.width * i) / waveSteps;
+          const wy = box.surfaceY + Math.sin(wavePhase + i * 0.55) * 1.8;
+          ctx.lineTo(wx, wy);
+        }
+        ctx.lineTo(box.right, box.bottom);
+        ctx.closePath();
+        const liqGrad = ctx.createLinearGradient(0, box.surfaceY, 0, box.bottom);
+        liqGrad.addColorStop(0, "rgba(219, 234, 254, 0.72)");
+        liqGrad.addColorStop(1, "rgba(191, 219, 254, 0.92)");
+        ctx.fillStyle = liqGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // 3) '표면 입자 강조' 모드 시 표면 띠 및 증발/응축 화살표 표시
+        if (state.highlightSurface) {
+          ctx.fillStyle = "rgba(250, 204, 21, 0.26)";
+          ctx.fillRect(box.left, box.surfaceY - 12, box.width, 38);
+          ctx.strokeStyle = "rgba(202, 138, 4, 0.65)";
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(box.left + 1, box.surfaceY - 12, box.width - 2, 38);
+          ctx.setLineDash([]);
+
+          // 동적 평형 화살표 (수증기 비율에 비례하는 화살표 개수)
+          const arrowCount = m.n === 0 ? 4 : m.n <= 0.1 ? 3 : 2;
+          for (let i = 0; i < arrowCount; i++) {
+            const ax = box.left + (box.width * (i + 1)) / (arrowCount + 1);
+            // 증발 화살표 (위로)
+            drawMiniArrow(ctx, ax - 7, box.surfaceY + 12, ax - 7, box.surfaceY - 18, "#2563eb");
+            // 응축 화살표 (아래로)
+            drawMiniArrow(ctx, ax + 7, box.surfaceY - 18, ax + 7, box.surfaceY + 12, "#0284c7");
+          }
+        }
+
+        // 수면 경계선
+        ctx.beginPath();
+        ctx.moveTo(box.left, box.surfaceY);
+        for (let i = 0; i <= 28; i++) {
+          const wx = box.left + (box.width * i) / 28;
+          const wy = box.surfaceY + Math.sin(wavePhase + i * 0.55) * 1.8;
+          ctx.lineTo(wx, wy);
+        }
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 4) 액체 물 분자 그리기
+        for (let i = 0; i < liquidWater.length; i++) {
+          const p = liquidWater[i];
+          const nearSurface = state.highlightSurface && p.y < box.surfaceY + 26;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = nearSurface ? "#1d4ed8" : "#3b82f6";
+          ctx.fill();
+          if (nearSurface) {
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        }
+
+        // 5) 용질 입자 그리기 (요소: 작은 초록 / 설탕: 큰 주황)
+        const sColor = m.solute.color;
+        const sStroke = m.solute.stroke;
+        const sRadius = m.solute.radius;
+        for (let i = 0; i < soluteParticles.length; i++) {
+          const p = soluteParticles[i];
+          const nearSurface = state.highlightSurface && p.y < box.surfaceY + sRadius + 24;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, sRadius, 0, Math.PI * 2);
+          ctx.fillStyle = sColor;
+          ctx.fill();
+          ctx.strokeStyle = nearSurface ? "#facc15" : sStroke;
+          ctx.lineWidth = nearSurface ? 2.6 : 1.5;
+          ctx.stroke();
+
+          // 입체감 하이라이트
+          ctx.beginPath();
+          ctx.arc(p.x - sRadius * 0.3, p.y - sRadius * 0.3, sRadius * 0.26, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+          ctx.fill();
+        }
+
+        // 6) 기체 수증기 분자 그리기
+        for (let i = 0; i < vaporWater.length; i++) {
+          const p = vaporWater[i];
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fill();
+          ctx.strokeStyle = "#0284c7";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // 7) 밀폐 용기 외곽선 및 뚜껑
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(box.left, box.top, box.width, box.height);
+
+        // 상단 밀폐 마개/덮개
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(box.left - 6, box.top - 10, box.width + 12, 10);
+
+        // 영역 라벨
+        ctx.font = "700 12px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "left";
+        ctx.fillText("기체 영역 (수증기 · 동적 평형)", box.left + 10, box.top + 20);
+        ctx.fillStyle = "#1e3a8a";
+        ctx.fillText("액체 영역 (물 100 g + 비휘발성 용질)", box.left + 10, box.bottom - 10);
+
+        // 캔버스 우측 상단 미니 압력계 (아날로그 다이얼)
+        drawMiniDial(ctx, box.right - 44, box.top + 42, 28, m.vp25);
+      }
+
+      function drawMiniArrow(ctx, x1, y1, x2, y2, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const head = 6;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawMiniDial(ctx, cx, cy, r, vp) {
+        ctx.save();
+        // 배경 원
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        ctx.fill();
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 눈금 호 (19.5 ~ 23.8 mmHg -> -210도 ~ +30도)
+        const startAng = (-210 * Math.PI) / 180;
+        const endAng = (30 * Math.PI) / 180;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 5, startAng, endAng);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 바늘 각도
+        const ratio = Math.max(0, Math.min(1, (vp - 19.5) / (23.8 - 19.5)));
+        const needleAng = startAng + ratio * (endAng - startAng);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + (r - 7) * Math.cos(needleAng), cy + (r - 7) * Math.sin(needleAng));
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // 중심점
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+
+        // 하단 P 라벨
+        ctx.font = "800 9px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "#334155";
+        ctx.textAlign = "center";
+        ctx.fillText("압력계", cx, cy + r - 6);
+        ctx.restore();
+      }
+
+      /* ========================================================================
+         6. 오른쪽 캔버스: 상평형 그림 및 증기압력 곡선
+         ======================================================================== */
+      let gWidth = 560;
+      let gHeight = 390;
+
+      function drawGraph(m) {
+        const ctx = gCtx;
+        ctx.clearRect(0, 0, gWidth, gHeight);
+
+        const pad = { left: 62, right: 26, top: 28, bottom: 48 };
+        const plotW = gWidth - pad.left - pad.right;
+        const plotH = gHeight - pad.top - pad.bottom;
+
+        // 온도 범위 및 압력 범위
+        const minT = -30;
+        const maxT = 130;
+        const maxP = 960;
+
+        // X 좌표 매핑
+        const xOfT = (t) => pad.left + ((t - minT) / (maxT - minT)) * plotW;
+
+        // Y 좌표 매핑 (강조 보기 ON 시 삼중점·승화곡선·어는점 내림이 교과서처럼 뚜렷하게 보이도록 하단부 시각화 보정)
+        const exag = state.exaggerateGraph;
+        const yOfP = (p) => {
+          const clamped = Math.max(0, Math.min(maxP, p));
+          if (!exag) {
+            return pad.top + plotH - (clamped / maxP) * plotH;
+          }
+          // 부드러운 거듭제곱 매핑 (p^0.62)으로 저압 영역(삼중점~승화곡선)을 가독성 있게 확장
+          const norm = Math.pow(clamped / maxP, 0.62);
+          return pad.top + plotH - norm * plotH;
+        };
+
+        // 1) 배경 격자 및 축
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(pad.left, pad.top, plotW, plotH);
+
+        ctx.strokeStyle = "#f1f5f9";
+        ctx.lineWidth = 1;
+        const tTicks = [-20, 0, 20, 40, 60, 80, 100, 120];
+        tTicks.forEach((t) => {
+          const x = xOfT(t);
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+        });
+
+        const pTicks = [0, 200, 400, 600, 760, 900];
+        pTicks.forEach((p) => {
+          const y = yOfP(p);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+        });
+
+        // 2) 1 atm (760 mmHg) 수평 기준선
+        const y1atm = yOfP(760);
+        ctx.save();
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y1atm);
+        ctx.lineTo(pad.left + plotW, y1atm);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = "700 11px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "right";
+        ctx.fillText("1 atm (760 mmHg)", pad.left + plotW - 6, y1atm - 6);
+        ctx.restore();
+
+        // 3) 순수한 물의 상평형 곡선 (파란색 실선)
+        const tpT = 0.0;
+        const tpP = exag ? 42 : 4.58; // 강조 보기 시 삼중점 높이 확보
+        const pScalePure = (t) => {
+          const raw = pureWaterVaporPressure(t);
+          if (!exag) return raw;
+          // 0°C에서 tpP(42), 100°C에서 정확히 760 mmHg를 통과하도록 매끄럽게 보간
+          if (t >= 0) {
+            return tpP + ((raw - 4.58) / (760 - 4.58)) * (760 - tpP);
+          }
+          return tpP * Math.exp(0.065 * t);
+        };
+
+        // (a) 승화 곡선 (고체-기체: -25°C ~ 0°C)
+        ctx.beginPath();
+        for (let t = -25; t <= 0; t += 1) {
+          const x = xOfT(t);
+          const y = yOfP(pScalePure(t));
+          if (t === -25) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // (b) 순수한 물의 증기압력 곡선 (액체-기체: 0°C ~ 115°C)
+        ctx.beginPath();
+        let startedPure = false;
+        for (let t = 0; t <= 112; t += 1) {
+          const p = pScalePure(t);
+          if (p > maxP) break;
+          const x = xOfT(t);
+          const y = yOfP(p);
+          if (!startedPure) { ctx.moveTo(x, y); startedPure = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // (c) 순수한 물의 융해 곡선 (고체-액체: 삼중점에서 약간 왼쪽 위로 기울어짐)
+        ctx.beginPath();
+        ctx.moveTo(xOfT(tpT), yOfP(tpP));
+        ctx.lineTo(xOfT(tpT - 1.5), yOfP(maxP * 0.96));
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // 상 영역 텍스트 (고체 / 액체 / 기체)
+        ctx.font = "700 12px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "rgba(100, 116, 139, 0.72)";
+        ctx.textAlign = "center";
+        ctx.fillText("고체(얼음)", xOfT(-17), yOfP(480));
+        ctx.fillText("액체(물/용액)", xOfT(36), yOfP(560));
+        ctx.fillText("기체(수증기)", xOfT(98), yOfP(180));
+
+        // 4) 수용액의 상평형 곡선 (주황색 점선, n > 0 일 때만 표시)
+        if (m.n > 0) {
+          // 강조 보기 시 0.1~1.0 mol의 시각적 이동량 계산 (실제 계산값은 라벨에 그대로 표시)
+          // visualDrop: 곡선이 아래로 내려가는 비율
+          const visualDrop = exag
+            ? Math.min(0.46, 0.13 + (m.n - 0.1) * 0.36)
+            : (1 - m.xWater);
+
+          // 시각적 끓는점/어는점 위치
+          const visTf = exag
+            ? -Math.min(20, 6.5 + (m.n - 0.1) * 14.5)
+            : m.tf;
+          const visTb = exag
+            ? 100 + Math.min(22, 7.0 + (m.n - 0.1) * 16.0)
+            : m.tb;
+
+          // 용액 삼중점 (승화 곡선과 교차하는 지점)
+          const solTpT = visTf + 0.8;
+          const solTpP = pScalePure(solTpT);
+
+          // (a) 용액의 증기압력 곡선 (용액 삼중점 ~ 1 atm 교점 visTb ~ 그 이상)
+          ctx.save();
+          ctx.strokeStyle = "#ea580c";
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+
+          let startedSol = false;
+          for (let t = solTpT; t <= 128; t += 1) {
+            let pSol;
+            if (!exag) {
+              pSol = m.xWater * pScalePure(t);
+            } else {
+              // t = solTpT 일 때 solTpP, t = visTb 일 때 정확히 760을 지나도록 매끄러운 지수 곡선 구성
+              const u = (t - solTpT) / (visTb - solTpT);
+              if (u < 0) continue;
+              // 순수한 물 곡선 형태를 따라가며 (solTpT, solTpP) -> (visTb, 760) 매핑
+              const refT = u * 100;
+              const baseP = pScalePure(Math.min(115, refT));
+              const scaled = solTpP + ((baseP - tpP) / (760 - tpP)) * (760 - solTpP);
+              pSol = scaled;
+            }
+            if (pSol > maxP) break;
+            const x = xOfT(t);
+            const y = yOfP(pSol);
+            if (!startedSol) { ctx.moveTo(x, y); startedSol = true; }
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // (b) 용액의 융해 곡선 (용액 삼중점 -> 1 atm 교점 visTf -> 상단)
+          ctx.beginPath();
+          ctx.moveTo(xOfT(solTpT), yOfP(solTpP));
+          ctx.lineTo(xOfT(visTf), y1atm);
+          ctx.lineTo(xOfT(visTf - 0.5), yOfP(maxP * 0.96));
+          ctx.stroke();
+          ctx.restore();
+
+          // (c) ΔP 수직 화살표 표시 (T = 92°C 지점)
+          const refTForDP = 92;
+          const pPureRef = pScalePure(refTForDP);
+          let pSolRef;
+          if (!exag) {
+            pSolRef = m.xWater * pPureRef;
+          } else {
+            const u = (refTForDP - solTpT) / (visTb - solTpT);
+            const baseP = pScalePure(u * 100);
+            pSolRef = solTpP + ((baseP - tpP) / (760 - tpP)) * (760 - solTpP);
+          }
+          const xDP = xOfT(refTForDP);
+          const yPureRef = yOfP(pPureRef);
+          const ySolRef = yOfP(pSolRef);
+          if (ySolRef - yPureRef > 10) {
+            drawMiniArrow(ctx, xDP, yPureRef + 2, xDP, ySolRef - 2, "#0284c7");
+            ctx.font = "800 11px 'Malgun Gothic', system-ui, sans-serif";
+            ctx.fillStyle = "#0284c7";
+            ctx.textAlign = "right";
+            ctx.fillText("ΔP", xDP - 5, (yPureRef + ySolRef) / 2 + 4);
+          }
+
+          // (d) 1 atm 교점 수직 보조선 및 마커 (수용액 Tf, Tb)
+          drawDropMarker(ctx, xOfT(visTf), y1atm, pad.top + plotH, "#ea580c");
+          drawDropMarker(ctx, xOfT(visTb), y1atm, pad.top + plotH, "#ea580c");
+
+          // ΔTf 구간 표시
+          const xPureTf = xOfT(0);
+          const xSolTf = xOfT(visTf);
+          const yBracket = y1atm - 22;
+          drawBracket(ctx, xSolTf, xPureTf, yBracket, "#0284c7", `ΔTf = -${m.deltaTf.toFixed(2)}°C`);
+
+          // ΔTb 구간 표시
+          const xPureTb = xOfT(100);
+          const xSolTb = xOfT(visTb);
+          drawBracket(ctx, xPureTb, xSolTb, yBracket, "#dc2626", `ΔTb = +${m.deltaTb.toFixed(2)}°C`);
+
+          // 교점 하단 온도 라벨
+          ctx.font = "800 11px 'Malgun Gothic', system-ui, sans-serif";
+          ctx.fillStyle = "#ea580c";
+          ctx.textAlign = "center";
+          ctx.fillText(`Tf (${m.tf.toFixed(2)}°C)`, xSolTf, y1atm + 18);
+          ctx.fillText(`Tb (${m.tb.toFixed(2)}°C)`, xSolTb, y1atm + 18);
+        }
+
+        // 5) 순수한 물의 1 atm 교점 (0°C, 100°C) 마커
+        drawDropMarker(ctx, xOfT(0), y1atm, pad.top + plotH, "#2563eb");
+        drawDropMarker(ctx, xOfT(100), y1atm, pad.top + plotH, "#2563eb");
+
+        // 6) 축 테두리 및 눈금 라벨
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        // X축 눈금
+        ctx.font = "600 11px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "center";
+        tTicks.forEach((t) => {
+          const x = xOfT(t);
+          ctx.fillText(`${t}`, x, pad.top + plotH + 16);
+        });
+        ctx.font = "700 12px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText("온도 (°C)", pad.left + plotW / 2, pad.top + plotH + 36);
+
+        // Y축 눈금
+        ctx.font = "600 11px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "right";
+        pTicks.forEach((p) => {
+          const y = yOfP(p);
+          ctx.fillText(`${p}`, pad.left - 8, y + 4);
+        });
+
+        ctx.save();
+        ctx.translate(18, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = "700 12px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "center";
+        ctx.fillText("증기압력 (mmHg)", 0, 0);
+        ctx.restore();
+
+        // 7) 그래프 범례 (좌상단)
+        const legX = pad.left + 12;
+        const legY = pad.top + 10;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.fillRect(legX, legY, 172, 46);
+        ctx.strokeRect(legX, legY, 172, 46);
+
+        // 파란 실선
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(legX + 10, legY + 15);
+        ctx.lineTo(legX + 34, legY + 15);
+        ctx.stroke();
+        ctx.font = "700 11px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.fillStyle = "#1e293b";
+        ctx.textAlign = "left";
+        ctx.fillText("순수한 물 (대조군)", legX + 42, legY + 19);
+
+        // 주황 점선
+        ctx.save();
+        ctx.strokeStyle = "#ea580c";
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(legX + 10, legY + 34);
+        ctx.lineTo(legX + 34, legY + 34);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#9a3412";
+        ctx.fillText(
+          m.n === 0 ? "수용액 (용질 추가 시 표시)" : `${m.solute.name} 수용액 (${m.n.toFixed(1)} mol)`,
+          legX + 42,
+          legY + 38
+        );
+      }
+
+      function drawDropMarker(ctx, x, y, bottomY, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, bottomY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      function drawBracket(ctx, x1, x2, y, color, label) {
+        if (Math.abs(x2 - x1) < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y + 6);
+        ctx.lineTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.lineTo(x2, y + 6);
+        ctx.stroke();
+
+        ctx.font = "800 11px 'Malgun Gothic', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, (x1 + x2) / 2, y - 5);
+        ctx.restore();
+      }
+
+      /* ========================================================================
+         7. 반응형 캔버스 크기 조정 및 애니메이션 루프
+         ======================================================================== */
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const pRect = particleCanvas.parentElement.getBoundingClientRect();
+        pWidth = Math.max(260, pRect.width);
+        pHeight = Math.max(240, pRect.height);
+        particleCanvas.width = Math.round(pWidth * dpr);
+        particleCanvas.height = Math.round(pHeight * dpr);
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const gRect = graphCanvas.parentElement.getBoundingClientRect();
+        gWidth = Math.max(260, gRect.width);
+        gHeight = Math.max(240, gRect.height);
+        graphCanvas.width = Math.round(gWidth * dpr);
+        graphCanvas.height = Math.round(gHeight * dpr);
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initLiquidWater();
+        const m = computeMetrics();
+        syncParticles(m);
+        drawParticles();
+        drawGraph(m);
+      }
+
+      function animate() {
+        if (state.isPlaying) {
+          stepParticles();
+        }
+        drawParticles();
+        requestAnimationFrame(animate);
+      }
+
+      /* ========================================================================
+         8. 이벤트 리스너 등록
+         ======================================================================== */
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const preset = btn.getAttribute("data-preset");
+          if (preset === "A") {
+            state.moles = 0.0;
+          } else if (preset === "B") {
+            state.soluteType = "urea";
+            state.moles = 0.1;
+          } else if (preset === "C") {
+            state.soluteType = "urea";
+            state.moles = 0.2;
+          } else if (preset === "D") {
+            state.soluteType = "sucrose";
+            state.moles = 0.1;
+          }
+          updateUI();
+        });
+      });
+
+      btnUrea.addEventListener("click", () => {
+        state.soluteType = "urea";
+        updateUI();
+      });
+
+      btnSucrose.addEventListener("click", () => {
+        state.soluteType = "sucrose";
+        updateUI();
+      });
+
+      moleSlider.addEventListener("input", (e) => {
+        state.moles = parseFloat(e.target.value);
+        updateUI();
+      });
+
+      btnHighlightSurface.addEventListener("click", () => {
+        state.highlightSurface = !state.highlightSurface;
+        btnHighlightSurface.classList.toggle("active", state.highlightSurface);
+        btnHighlightSurface.setAttribute("aria-pressed", String(state.highlightSurface));
+        drawParticles();
+      });
+
+      btnPlayPause.addEventListener("click", () => {
+        state.isPlaying = !state.isPlaying;
+        btnPlayPause.textContent = state.isPlaying ? "일시정지" : "재생";
+        btnPlayPause.classList.toggle("active", !state.isPlaying);
+        btnPlayPause.setAttribute("aria-pressed", String(!state.isPlaying));
+      });
+
+      chkExaggerate.addEventListener("change", (e) => {
+        state.exaggerateGraph = e.target.checked;
+        drawGraph(computeMetrics());
+      });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resizeCanvases, 100);
+      });
+
+      // 초기 실행
+      window.addEventListener("load", () => {
+        resizeCanvases();
+        updateUI();
+        animate();
+      });
+    })();
+  </script>
+</body>
+</html>
